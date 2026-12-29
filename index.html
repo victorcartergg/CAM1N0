@@ -234,12 +234,12 @@ function casa(){
   const riv=C.tabla[cruces(C.fecha)[0][1]];
   const J=C.rol==='J';
   pantalla(`<h1>${C.nombre}</h1>${ficha()}<p>Próximo rival: <b>${riv.n}</b>. ¿Qué haces esta semana?</p>`,[
-    [J?'Entrenar (nivel +, energía −)':'Entrenar al equipo (fuerza +)',()=>semana(()=>{if(J){C.nivel=Math.min(99,C.nivel+1.5);C.energia=lim(C.energia-15)}else{yo().f+=1;C.animo=lim(C.animo-4)}})],
-    ['Descansar (energía +)',()=>semana(()=>C.energia=lim(C.energia+30))],
-    ['Salir de fiesta, $150',()=>semana(()=>{C.dinero-=150;C.animo=lim(C.animo+20);C.energia=lim(C.energia-20);C.fama=lim(C.fama+3)}),C.dinero<150],
-    J?['Contratar preparador, $1.200',()=>semana(()=>{C.dinero-=1200;C.nivel=Math.min(99,C.nivel+4)}),C.dinero<1200]
-     :['Fichar un refuerzo, $8.000',()=>semana(()=>{C.dinero-=8000;yo().f+=5}),C.dinero<8000],
-    ['Ver la tabla',()=>tabla(casa)]]);
+    ['🏋️ Entrenar',()=>semana(()=>{if(J){C.nivel=Math.min(99,C.nivel+1.5);C.energia=lim(C.energia-15)}else{yo().f+=1;C.animo=lim(C.animo-4)}})],
+    ['😴 Descansar',()=>semana(()=>C.energia=lim(C.energia+30))],
+    ['🎉 Salir $150',()=>semana(()=>{C.dinero-=150;C.animo=lim(C.animo+20);C.energia=lim(C.energia-20);C.fama=lim(C.fama+3)}),C.dinero<150],
+    J?['🧑‍🏫 Preparador $1.200',()=>semana(()=>{C.dinero-=1200;C.nivel=Math.min(99,C.nivel+4)}),C.dinero<1200]
+     :['✍️ Fichar $8.000',()=>semana(()=>{C.dinero-=8000;yo().f+=5}),C.dinero<8000],
+    ['📊 Tabla',()=>tabla(casa)],['🏠 Inicio',()=>portada()]]);
 }
 function tabla(volver){
   pantalla(`<h1>${DIV[C.div]}</h1><table>${orden().map((t,i)=>`<tr class="${t.i?'':'yo'}"><td>${i+1}</td><td>${t.n}</td><td>${t.dg>0?'+':''}${t.dg}</td><td>${t.pts}</td></tr>`).join('')}</table>`,[['Volver',volver]]);
@@ -299,6 +299,129 @@ function cierre(){
   }]]);
 }
 menu();
+</script>
+<style>
+.porta{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:85%;gap:18px}
+.porta button{width:210px;text-align:center;border-radius:40px;animation:flota 2s ease-in-out infinite;box-shadow:0 5px 0 #0008}
+.porta button:nth-of-type(2){width:270px;font-size:30px;background:#ffd23f;padding:20px;animation-name:late}
+.porta button:nth-of-type(3){animation-delay:-1s}
+@keyframes flota{50%{transform:translateY(-6px)}}@keyframes late{50%{transform:scale(1.08)}}
+#mudo{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;text-align:center;padding:0;z-index:5;font-size:24px}
+.med{display:flex;align-items:center;gap:8px}.med i{flex:1;height:10px;background:#3a4666;border-radius:5px;overflow:hidden}.med b{display:block;height:100%;background:#4fe0b0}
+#marc{font-size:44px;font-weight:900;text-align:center}
+#linea{position:relative;height:16px;background:#3a4666;border-radius:8px}#linea b{display:block;height:100%;background:#ffd23f;border-radius:8px}#linea span{position:absolute;top:-22px;transform:translateX(-50%);font-size:14px}
+#ico{font-size:72px;text-align:center;min-height:100px}
+</style>
+<script>
+let mudo=false,veloz=1,reloj=0,actx;
+try{mudo=localStorage.getItem('gambeta-mudo')==='1'}catch(e){}
+function son(f,d=.12){
+  if(mudo)return;actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();
+  const o=actx.createOscillator(),v=actx.createGain();o.frequency.value=f;v.gain.setValueAtTime(.15,actx.currentTime);v.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(v).connect(actx.destination);o.start();o.stop(actx.currentTime+d);
+}
+const bm=document.createElement('button');bm.id='mudo';document.body.appendChild(bm);
+const pintaMudo=()=>bm.textContent=mudo?'🔇':'🔊';pintaMudo();
+bm.onclick=()=>{mudo=!mudo;try{localStorage.setItem('gambeta-mudo',mudo?1:0)}catch(e){}pintaMudo();son(600)};
+addEventListener('click',e=>{if(e.target.tagName==='BUTTON')son(440,.06)});
+
+const nuevaCarrera=menu;
+function portada(){
+  pantalla('<div class="porta"><h1>⚽ GAMBETA</h1></div>',[['❓ Ayuda',ayuda],['▶ JUGAR',()=>C?casa():nuevaCarrera()],['⚙️ Ajustes',ajustes]]);
+  const p=$.querySelector('.porta');$.querySelectorAll('button').forEach(b=>p.appendChild(b));
+}
+const ayuda=()=>pantalla('<h1>Ayuda</h1><p>🎯 Gol: desliza al lado contrario del defensa y toca para rematar.</p><p>👟 Pase: toca al compañero sin marca.</p><p>🛡️ Defensa: desliza hacia donde va el atacante.</p>',[['⬅ Volver',portada]]);
+const ajustes=()=>pantalla('<h1>Ajustes</h1>',[[`⏩ Velocidad inicial: ${veloz}x`,()=>{veloz=3-veloz;ajustes()}],['🆕 Nueva carrera',nuevaCarrera],['⬅ Volver',portada]]);
+ficha=()=>{
+  const m=(i,v)=>`<div class="med">${i}<i><b style="width:${v}%"></b></i></div>`;
+  return `<p>🏆 ${DIV[C.div]} 📅 ${C.fecha+1}/14 💰 $${C.dinero.toLocaleString('es')}</p>${m('⚡',C.energia)}${m('😊',C.animo)}${m('⭐',C.fama)}${m(C.rol==='J'?'📈':'💪',C.rol==='J'?C.nivel:yo().f)}`;
+};
+
+const POS=[['🎯 Delantero centro',0],['⚡ Extremo',0],['🪄 Mediocampista ofensivo',0],['🧱 Mediocampista defensivo',1],['🛡️ Defensa',1]];
+const entre=(a,b)=>a+Math.random()*(b-a+1)|0;
+previa=function(){
+  const J=C.rol==='J';
+  if(J&&C.pos==null)return pantalla('<h1>¿Tu posición?</h1>',POS.map((p,i)=>[p[0],()=>{C.pos=i;guarda();previa()}]));
+  const riv=C.tabla[cruces(C.fecha)[0][1]],dif=yo().f-riv.f+(C.animo-60)/5;
+  const ev=[],usados=new Set();
+  const pon=(tipo,mitad)=>{let m;do m=entre(2,44)+mitad*45;while(usados.has(m));usados.add(m);ev.push({m,tipo})};
+  if(J){
+    [0,1].forEach(h=>{for(let n=entre(1,3);n;n--)pon('tiro',h)});
+    for(let n=entre(3,4),i=0;i<n;i++)pon('pase',i%2);
+    for(let n=POS[C.pos][1]?entre(5,6):entre(2,3),i=0;i<n;i++)pon('def',i%2);
+  }
+  for(let n=marca(dif-(J?14:0));n;n--)pon('favor',entre(0,1));
+  for(let n=marca(-dif-(J?14:0));n;n--)pon('contra',entre(0,1));
+  ev.sort((a,b)=>a.m-b.m);
+  let min=0,a=0,b=0,aviso='⏱️',marcas='';
+  const ver=()=>{
+    pantalla(`<p style="text-align:center">${yo().n} vs ${riv.n}</p><div id="marc">${a} - ${b}</div><p style="text-align:center">⏱️ ${min}'</p><br><div id="linea"><b style="width:${min/.9}%"></b>${marcas}</div><div id="ico">${aviso}</div>`,[[`⏩ ${veloz}x`,()=>{veloz=3-veloz;ver()}]]);
+    clearInterval(reloj);reloj=setInterval(tic,500/veloz);
+  };
+  const marcaEn=i=>marcas+=`<span style="left:${min/.9}%">${i}</span>`;
+  const gol=mio=>{mio?a++:b++;aviso=mio?'⚽🎉':'⚽😖';marcaEn(mio?'⚽':'🔴');son(mio?880:180,.5)};
+  const juega=(e)=>{
+    clearInterval(reloj);$.style.display='none';c.style.display='block';son(1200,.3);
+    window.termina=ok=>{
+      s.estado='menu';
+      if(e.tipo==='tiro'){if(ok){C.goles++;C.fama=lim(C.fama+3);C.nivel=Math.min(99,C.nivel+.4);gol(true)}else aviso='🧤'}
+      else if(e.tipo==='pase'){if(ok&&Math.random()<.45)gol(true);else aviso=ok?'👏':'❌'}
+      else{if(!ok&&Math.random()<.55)gol(false);else aviso=ok?'🛡️':'😮‍💨'}
+      ver();
+    };
+    if(e.tipo==='tiro'){goles=Math.max(0,Math.round(C.div*2+3-(C.nivel-50)/8));nueva();s.yo=40+C.energia*.6}
+    else if(e.tipo==='pase'){nueva('pase');s.comp=[[40,90],[140,130],[70,180]].map(([x,y],i)=>({x,y,x0:x,f:Math.random()*6,v:1.2+C.div*.5+i*.2}))}
+    else{nueva('def');s.dy=80;s.lado=['left','right','up'][entre(0,2)]}
+  };
+  const tic=()=>{
+    min++;
+    while(ev.length&&ev[0].m<=min){
+      const e=ev.shift();
+      if(e.tipo==='favor'||e.tipo==='contra'){gol(e.tipo==='favor');ver()}
+      else{aviso={tiro:'🎯',pase:'👟',def:'🛡️'}[e.tipo];ver();clearInterval(reloj);setTimeout(()=>juega(e),700);return}
+    }
+    if(min>=90){clearInterval(reloj);C.energia=lim(C.energia-15);return resultado(a,b)}
+    $.querySelector('#linea b').style.width=min/.9+'%';$.querySelectorAll('p')[1].textContent=`⏱️ ${min}'`;
+  };
+  ver();
+};
+
+const acaba=ok=>{if(s.hecho)return;s.hecho=true;s.ok=ok;s.t=0;son(ok?700:200,.3)};
+const mueve0=mueve,dibuja0=dibuja;
+mueve=function(dt){
+  mueve0(dt);
+  if(s.estado!=='pase'&&s.estado!=='def')return;
+  if(s.hecho){if(s.t>.9)termina(s.ok);return}
+  if(s.estado==='pase'){s.comp.forEach(p=>{p.x=p.x0+Math.sin(s.t*p.v+p.f)*20;p.mx=p.x+Math.sin(s.t*p.v*1.7+p.f)*30});if(s.t>4)acaba(false)}
+  else{s.dy=80+Math.min(1,s.t/2)*135;if(s.t>2.1)acaba(false)}
+};
+dibuja=function(){
+  if(s.estado!=='pase'&&s.estado!=='def')return dibuja0();
+  estadio();
+  if(s.estado==='pase'){
+    s.comp.forEach(p=>{g.strokeStyle=Math.abs(p.mx-p.x)>17?'#4fe0b0':'#ff5a5f';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y+10,14,0,7);g.stroke();jugador(p.x,p.y,'#d7263d',true);jugador(p.mx||p.x,p.y+3,'#1f6f50',true)});
+    jugador(90,265,'#d7263d');balon(98,275);texto('👟 👆',300,20);barra(312,(1-s.t/4)*100,'#ffd23f');
+  }else{
+    const q=s.t>.8?{left:-1,right:1,up:0}[s.lado]:0;
+    jugador(90+q*s.t*8,s.dy,'#1f6f50',true,q*.4);balon(98+q*s.t*8,s.dy+10);jugador(90,240,'#d7263d');
+    if(s.t>.8&&!s.hecho)texto({left:'⬅️',right:'➡️',up:'⬆️'}[s.lado],150,44);
+    texto('🛡️',300,22);
+  }
+  if(s.hecho)texto(s.ok?'✅':'❌',120,48);
+};
+let toque;
+c.addEventListener('pointerdown',e=>toque=[e.clientX,e.clientY]);
+c.addEventListener('pointerup',e=>{
+  if(!toque||s.hecho)return;
+  if(s.estado==='pase'){
+    const r=c.getBoundingClientRect(),k=Math.min(r.width/180,r.height/320);
+    const x=(e.clientX-r.left-(r.width-180*k)/2)/k,y=(e.clientY-r.top-(r.height-320*k)/2)/k;
+    const p=s.comp.find(p=>Math.hypot(x-p.x,y-p.y)<28);if(p)acaba(Math.abs(p.mx-p.x)>17);
+  }else if(s.estado==='def'&&s.t>.8){
+    const x=e.clientX-toque[0],y=e.clientY-toque[1];
+    if(Math.hypot(x,y)>25)acaba(s.lado===(Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')));
+  }
+});
+portada();
 </script>
 </body>
 </html>
