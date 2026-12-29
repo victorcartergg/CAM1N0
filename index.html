@@ -226,11 +226,11 @@ function cruces(f){
   for(let i=1;i<4;i++)p.push([v[i],v[7-i]]);return p;
 }
 function ficha(){
-  return `<p>${DIV[C.div]}, temporada ${C.temp}, fecha ${C.fecha+1} de 14<br>💰 $${C.dinero.toLocaleString('es')} ⚡ ${C.energia} 😊 ${C.animo} ⭐ ${C.fama}<br>${C.rol==='J'?'Nivel '+Math.round(C.nivel)+', goles '+C.goles:'Fuerza del equipo '+Math.round(yo().f)}</p>`;
+  return `<p>${C.liga}, temporada ${C.temp}, fecha ${C.fecha+1} de ${C.tabla.length-1}<br>💰 $${C.dinero.toLocaleString('es')} ⚡ ${C.energia} 😊 ${C.animo} ⭐ ${C.fama}<br>${C.rol==='J'?'Nivel '+Math.round(C.nivel)+', goles '+C.goles:'Fuerza del equipo '+Math.round(yo().f)}</p>`;
 }
 function casa(){
   guarda();
-  if(C.fecha>=14)return cierre();
+  if(C.fecha>=C.tabla.length-1)return cierre();
   const riv=C.tabla[cruces(C.fecha)[0][1]];
   const J=C.rol==='J';
   pantalla(`<h1>${C.nombre}</h1>${ficha()}<p>Próximo rival: <b>${riv.n}</b>. ¿Qué haces esta semana?</p>`,[
@@ -242,7 +242,7 @@ function casa(){
     ['📊 Tabla',()=>tabla(casa)],['🏠 Inicio',()=>portada()]]);
 }
 function tabla(volver){
-  pantalla(`<h1>${DIV[C.div]}</h1><table>${orden().map((t,i)=>`<tr class="${t.i?'':'yo'}"><td>${i+1}</td><td>${t.n}</td><td>${t.dg>0?'+':''}${t.dg}</td><td>${t.pts}</td></tr>`).join('')}</table>`,[['Volver',volver]]);
+  pantalla(`<h1>${C.liga}</h1><table>${orden().map((t,i)=>`<tr class="${t.i?'':'yo'}"><td>${i+1}</td><td>${t.n}</td><td>${t.dg>0?'+':''}${t.dg}</td><td>${t.pts}</td></tr>`).join('')}</table>`,[['Volver',volver]]);
 }
 const op=(t,res,d=0,a=0,f=0,e=0)=>({t,res,d,a,f,e});
 const EVENTOS={J:[
@@ -324,16 +324,16 @@ const pintaMudo=()=>bm.textContent=mudo?'🔇':'🔊';pintaMudo();
 bm.onclick=()=>{mudo=!mudo;try{localStorage.setItem('gambeta-mudo',mudo?1:0)}catch(e){}pintaMudo();son(600)};
 addEventListener('click',e=>{if(e.target.tagName==='BUTTON')son(440,.06)});
 
-const nuevaCarrera=menu;
+let crear;const nuevaCarrera=()=>crear();
 function portada(){
-  pantalla('<div class="porta"><h1>⚽ GAMBETA</h1></div>',[['❓ Ayuda',ayuda],['▶ JUGAR',()=>C?casa():nuevaCarrera()],['⚙️ Ajustes',ajustes]]);
+  pantalla('<div class="porta"><h1>⚽ GAMBETA</h1></div>',[['❓ Ayuda',ayuda],['▶ JUGAR',()=>C&&C.liga?casa():nuevaCarrera()],['⚙️ Ajustes',ajustes]]);
   const p=$.querySelector('.porta');$.querySelectorAll('button').forEach(b=>p.appendChild(b));
 }
 const ayuda=()=>pantalla('<h1>Ayuda</h1><p>🎯 Gol: desliza al lado contrario del defensa y toca para rematar.</p><p>👟 Pase: toca al compañero sin marca.</p><p>🛡️ Defensa: desliza hacia donde va el atacante.</p>',[['⬅ Volver',portada]]);
 const ajustes=()=>pantalla('<h1>Ajustes</h1>',[[`⏩ Velocidad inicial: ${veloz}x`,()=>{veloz=3-veloz;ajustes()}],['🆕 Nueva carrera',nuevaCarrera],['⬅ Volver',portada]]);
 ficha=()=>{
   const m=(i,v)=>`<div class="med">${i}<i><b style="width:${v}%"></b></i></div>`;
-  return `<p>🏆 ${DIV[C.div]} 📅 ${C.fecha+1}/14 💰 $${C.dinero.toLocaleString('es')}</p>${m('⚡',C.energia)}${m('😊',C.animo)}${m('⭐',C.fama)}${m(C.rol==='J'?'📈':'💪',C.rol==='J'?C.nivel:yo().f)}`;
+  return `<p>🏆 ${C.liga} 📅 ${C.fecha+1}/${C.tabla.length-1} 💰 $${C.dinero.toLocaleString('es')}</p>${m('⚡',C.energia)}${m('😊',C.animo)}${m('⭐',C.fama)}${m(C.rol==='J'?'📈':'💪',C.rol==='J'?C.nivel:yo().f)}`;
 };
 
 const POS=[['🎯 Delantero centro',0],['⚡ Extremo',0],['🪄 Mediocampista ofensivo',0],['🧱 Mediocampista defensivo',1],['🛡️ Defensa',1]];
@@ -355,7 +355,7 @@ previa=function(){
   let min=0,a=0,b=0,aviso='⏱️',marcas='';
   const ver=()=>{
     pantalla(`<p style="text-align:center">${yo().n} vs ${riv.n}</p><div id="marc">${a} - ${b}</div><p style="text-align:center">⏱️ ${min}'</p><br><div id="linea"><b style="width:${min/.9}%"></b>${marcas}</div><div id="ico">${aviso}</div>`,[[`⏩ ${veloz}x`,()=>{veloz=3-veloz;ver()}]]);
-    clearInterval(reloj);reloj=setInterval(tic,500/veloz);
+    clearInterval(reloj);reloj=setInterval(tic,2000/veloz);
   };
   const marcaEn=i=>marcas+=`<span style="left:${min/.9}%">${i}</span>`;
   const gol=mio=>{mio?a++:b++;aviso=mio?'⚽🎉':'⚽😖';marcaEn(mio?'⚽':'🔴');son(mio?880:180,.5)};
@@ -373,6 +373,7 @@ previa=function(){
   };
   const tic=()=>{
     min++;
+    if(min===45){aviso='⏸️';ver();clearInterval(reloj);setTimeout(ver,3000);return}
     while(ev.length&&ev[0].m<=min){
       const e=ev.shift();
       if(e.tipo==='favor'||e.tipo==='contra'){gol(e.tipo==='favor');ver()}
@@ -425,7 +426,7 @@ portada();
 <script>
 const rnd=(a,b)=>a+Math.random()*(b-a),lejos=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let cx=0,cy=0;const F=270;
-const P=(x,y,z=0)=>{const d=cy-y;return d<2?null:[135+(x-cx)*F/d,120+(9-z)*F/d,F/d]};
+const P=(x,y,z=0)=>{const a=x-cx,b=y-cy+15,co=Math.cos(giro),se=Math.sin(giro),d=15-(a*se+b*co);return d<2?null:[135+(a*co-b*se)*F/d,120+(9-z)*F/d,F/d]};
 const palanca={id:null,x:0,y:0};
 const BP=[215,420,34],BT=[228,345,30];
 function yoTiene(){return s.due===s.p}
@@ -453,14 +454,15 @@ function accionBoton(alto){
     if(!alto){p.k=.3;if(s.due&&lejos(p,s.due)<3.2){if(Math.random()<.35+a.def/160)acabar('ok','¡Recuperada!');else s.espera=.8}else s.espera=.6}
     return;
   }
-  if(alto){if(yoTiene())disparar(p,palanca.x*4,a.tiro);return}
+  if(alto){if(yoTiene())disparar(p,mundo().x*4,a.tiro);return}
   if(yoTiene()){
-    const jx=palanca.x,jy=palanca.y||(palanca.x?0:-1),nota=m=>((m.x-p.x)*jx+(m.y-p.y)*jy)/(lejos(m,p)||1);
+    const J=mundo(),jx=J.x,jy=J.y||(J.x?0:-1),nota=m=>((m.x-p.x)*jx+(m.y-p.y)*jy)/(lejos(m,p)||1);
     const m=[...s.mates].sort((u,v)=>nota(v)-nota(u))[0],e=(100-a.pase)/25;
     patear(p,m.x+rnd(-e,e),m.y-2+rnd(-e,e),22,1.5);s.pase=true;s.destino=m;
   }else if(s.mates.includes(s.due)){patear(s.due,p.x,p.y-2,22,1.5);s.destino=p}
 }
 function ve(e,x,y,v,dt){
+  if(e.stun>0)return;
   const dx=x-e.x,dy=y-e.y,n=Math.hypot(dx,dy);if(n<.3)return;
   e.x+=dx/n*v*dt;e.y+=dy/n*v*dt;e.f+=v*dt;
 }
@@ -470,7 +472,7 @@ function paso(dt){
   if(s.fin){s.fin.t+=dt;if(s.fin.t>1.7){const r=s.fin.r;s.estado='menu';termina(r)}return}
   s.espera-=dt;
   const v=(6+a.fis/20)*(.6+C.energia/250);
-  p.x=Math.max(-30,Math.min(30,p.x+palanca.x*v*dt));p.y=Math.max(2,Math.min(48,p.y+palanca.y*v*dt));p.f+=Math.hypot(palanca.x,palanca.y)*v*dt;
+  const J=mundo();p.x=Math.max(-30,Math.min(30,p.x+J.x*v*dt));p.y=Math.max(2,Math.min(48,p.y+J.y*v*dt));p.f+=Math.hypot(palanca.x,palanca.y)*v*dt;
   s.mates.forEach((m,i)=>{if(m!==s.due&&s.tipo!=='def')ve(m,(i?11:-11)+Math.sin(s.t+i*3)*4,Math.max(9,p.y-11),m===s.destino&&!s.due?3:6,dt)});
   const gk=s.gk;ve(gk,Math.max(-3,Math.min(3,s.tiro?b.x+b.vx*.15:b.x*.35)),1,4+niv,dt);
   if(s.tipo==='def'){
@@ -520,19 +522,18 @@ function mono(e,cam,pelo,piel,num){
 function pinta(){
   g.setTransform(1,0,0,1,0,0);
   rect(0,0,270,480,'#0a1230');
-  const h=P(0,-10)||[0,200];
-  for(let f=0;f<9;f++)for(let i=0;i<46;i++){const salto=s.fin&&s.fin.r==='gol'?Math.abs(Math.sin(s.t*12+i+f))*4:Math.sin(s.t*3+i*f)>.9?2:0;rect(i*6+f%2*3,h[1]-12-f*9-salto,4,6,['#d7263d','#eee','#ffd23f','#2b6cb0','#444'][(i*7+f*3)%5])}
-  [30,240].forEach(x=>{rect(x-12,8,24,10,'#fff');rect(x-2,18,4,30,'#667')});
-  rect(0,h[1]-3,270,480,'#3f9a3a');
-  for(let y=-10;y<60;y+=6)poli([[-45,y,0],[45,y,0],[45,y+3,0],[-45,y+3,0]],'#4bae43');
-  [[[-34,0],[34,0]],[[-20,0],[-20,16]],[[-20,16],[20,16]],[[20,16],[20,0]],[[-9,0],[-9,6]],[[-9,6],[9,6]],[[9,6],[9,0]],[[-34,0],[-34,60]],[[34,0],[34,60]]].forEach(([a,b])=>raya([...a,0],[...b,0]));
+  rect(0,120,270,360,'#3f9a3a');
+  const hincha=(x,y,i)=>{for(let z=0;z<4;z++){const q=P(x+(x>40?z:x<-40?-z:0),y+(y<-9?-z:y>61?z:0),z*1.6+(s.fin&&s.fin.r==='gol'?Math.abs(Math.sin(s.t*12+i+z)):0));if(q){const t=Math.max(2,q[2]*.8);rect(q[0]-t/2,q[1]-t,t,t*1.4,['#d7263d','#eee','#ffd23f','#2b6cb0','#444'][(i*7+z*3)%5])}}};
+  for(let i=0;i<54;i++){hincha(-42+i*1.6,-10,i);hincha(-42+i*1.6,62,i);hincha(-42,-10+i*1.35,i);hincha(42,-10+i*1.35,i)}
+  for(let y=-10;y<60;y+=6)for(let x=-40;x<40;x+=10)poli([[x,y,0],[x+10,y,0],[x+10,y+3,0],[x,y+3,0]],'#4bae43');
+  [[[-34,0],[34,0]],[[-20,0],[-20,16]],[[-20,16],[20,16]],[[20,16],[20,0]],[[-9,0],[-9,6]],[[-9,6],[9,6]],[[9,6],[9,0]],[[-34,0],[-34,60]],[[34,0],[34,60]]].forEach(([a,b])=>{for(let k=0;k<8;k++){const m=t=>[a[0]+(b[0]-a[0])*t/8,a[1]+(b[1]-a[1])*t/8,0];raya(m(k),m(k+1))}});
   for(let x=-3.66;x<=3.7;x+=.61){raya([x,-2,0],[x,-2,2.2],'#fff6');raya([x,-2,2.2],[x,0,2.44],'#fff6')}
   for(let z=0;z<2.3;z+=.45)raya([-3.66,-2,z],[3.66,-2,z],'#fff6');
   [[-3.66,0,-3.66,2.44],[3.66,0,3.66,2.44],[-3.66,2.44,3.66,2.44]].forEach(([a,z,b,w])=>raya([a,0,z],[b,0,w],'#fff',3));
-  const lista=[{y:s.gk.y,f:()=>mono(s.gk,'#ffd23f','#222','#d99a6c')},...s.riv.map(e=>({y:e.y,f:()=>mono(e,'#1f6f50','#321','#b0744a')})),...s.mates.map(e=>({y:e.y,f:()=>mono(e,'#d7263d','#542','#e0ac80')})),
-   {y:s.p.y,f:()=>{const q=P(s.p.x,s.p.y);if(q){g.strokeStyle='#ffd23f';g.lineWidth=2;g.beginPath();g.ellipse(q[0],q[1],q[2]*.9,q[2]*.3,0,0,7);g.stroke()}mono(s.p,'#d7263d',C.pelo,C.piel,C.num)}},
-   {y:s.b.y,f:()=>{const q=P(s.b.x,s.b.y),r=P(s.b.x,s.b.y,s.b.z+.35);if(q){rect(q[0]-3,q[1]-1,6,2,'#0006');const n=Math.max(3,r[2]*.55|0);rect(r[0]-n/2,r[1]-n/2,n,n,'#fff');rect(r[0]-1+Math.sin(s.t*20),r[1]-1,2,2,'#111')}}}];
-  lista.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  const lista=[{x:s.gk.x,y:s.gk.y,f:()=>mono(s.gk,['#ffd23f','#222'],'#222','#d99a6c')},...s.riv.map(e=>({x:e.x,y:e.y,f:()=>mono(e,s.su,'#321','#b0744a')})),...s.mates.map(e=>({x:e.x,y:e.y,f:()=>mono(e,s.mi,'#542','#e0ac80')})),
+   {x:s.p.x,y:s.p.y,f:()=>{const q=P(s.p.x,s.p.y);if(q){g.strokeStyle='#ffd23f';g.lineWidth=2;g.beginPath();g.ellipse(q[0],q[1],q[2]*.9,q[2]*.3,0,0,7);g.stroke()}mono(s.p,s.mi,C.pelo,C.piel,C.num)}},
+   {x:s.b.x,y:s.b.y,f:()=>{const q=P(s.b.x,s.b.y),r=P(s.b.x,s.b.y,s.b.z+.35);if(q){rect(q[0]-3,q[1]-1,6,2,'#0006');const n=Math.max(3,r[2]*.55|0);rect(r[0]-n/2,r[1]-n/2,n,n,'#fff');rect(r[0]-1+Math.sin(s.t*20),r[1]-1,2,2,'#111')}}}];
+  lista.sort((a,b)=>(a.x-b.x)*Math.sin(giro)+(a.y-b.y)*Math.cos(giro)).forEach(o=>o.f());
   const bola=(x,y,r,col,t)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(t){g.fillStyle='#fff';g.font='900 11px monospace';g.textAlign='center';g.fillText(t,x,y+4)}};
   bola(55,412,40,'#0006');bola(55+palanca.x*26,412+palanca.y*26,18,'#fffc');
   const d=s.tipo==='def';
@@ -556,7 +557,7 @@ c.addEventListener('pointermove',e=>{if(e.pointerId===palanca.id)mover(e)});
 /* carrera */
 const pantalla0=pantalla;pantalla=(h,o)=>{bm.style.display='';pantalla0(h,o)};
 function completa(){
-  if(!C)return;C.at=C.at||{tiro:55,pase:55,def:50,fis:55};C.pelo=C.pelo||'#1b1b1b';C.piel=C.piel||'#b0744a';C.num=C.num||10;
+  if(!C)return;C.at=C.at||{tiro:55,pase:55,def:50,fis:55};C.at.reg=C.at.reg||55;C.pelo=C.pelo||'#1b1b1b';C.piel=C.piel||'#b0744a';C.num=C.num||10;
   C.sueldo=C.sueldo||500;C.club=C.club||yo().n;C.bienes=C.bienes||[];C.asist=C.asist||0;C.lesion=C.lesion||0;C.pos=C.pos??null;
   C.nivel=(C.at.tiro+C.at.pase+C.at.def+C.at.fis)/4;
 }
@@ -577,7 +578,7 @@ crea=rol=>{
 };
 const casa0=casa;
 casa=()=>{
-  completa();casa0();if(!C||C.rol!=='J'||C.fecha>=14)return;
+  completa();casa0();if(!C||C.rol!=='J'||C.fecha>=C.tabla.length-1)return;
   const a=C.at,b=document.createElement('button');b.textContent='🏡 Vida personal y contrato';b.onclick=vida;$.appendChild(b);
   $.querySelector('p').insertAdjacentHTML('afterend',`<p>#${C.num} ${C.club}<br>🎯 ${a.tiro|0} 👟 ${a.pase|0} 🛡️ ${a.def|0} 🏃 ${a.fis|0}<br>⚽ ${C.goles} 🅰️ ${C.asist}</p>`);
 };
@@ -590,7 +591,7 @@ const previa1=previa;
 previa=()=>{
   completa();if(C.rol!=='J')return previa1();
   if(C.lesion>0){C.lesion--;const r=C.tabla[cruces(C.fecha)[0][1]];return pantalla(`<h1>🤕 Lesionado</h1><p>Miras el partido desde fuera.</p>`,[['Simular',()=>resultado(marca(yo().f-r.f),marca(r.f-yo().f))]])}
-  pantalla('<h1>Entrenamiento</h1><p>Elige qué practicar antes del partido.</p>',[['🎯 Tiro','tiro'],['👟 Pase','pase'],['🛡️ Defensa','def'],['🏃 Físico','fis']].map(([t,k])=>[t,()=>{C.at[k]=Math.min(99,C.at[k]+1.5);C.energia=lim(C.energia-6);completa();guarda();previa1()}]));
+  pantalla('<h1>Entrenamiento</h1><p>Elige qué practicar antes del partido.</p>',[['🎯 Tiro','tiro'],['👟 Pase','pase'],['🛡️ Defensa','def'],['🏃 Físico','fis'],['✨ Regate','reg']].map(([t,k])=>[t,()=>{C.at[k]=Math.min(99,C.at[k]+1.5);C.energia=lim(C.energia-6);completa();guarda();previa1()}]));
 };
 const resultado0=resultado;
 resultado=(a,b,x)=>{
@@ -614,6 +615,97 @@ cierre=()=>{
 const temporada0=temporada;
 temporada=()=>{temporada0();if(C.club){const o=C.tabla.find(t=>t.i&&t.n===C.club);if(o)o.n=yo().n;yo().n=C.club}};
 portada();
+</script>
+<script>
+const COL={r:'#d7263d',w:'#f4f4f4',k:'#1a1a1a',b:'#1f5bd8',c:'#6cc0f0',y:'#ffd21f',g:'#1a8a45',n:'#14275c',o:'#f07c1f',p:'#6a2c91',v:'#7a1f3d'};
+const L={
+'Chile · Primera División':'Colo-Colo wk;U. de Chile br;U. Católica wb;Everton by;Coquimbo Unido yk;D. Limache rw;La Serena rw;Ñublense rw;D. Concepción pw;Palestino rg;Huachipato bk;O\'Higgins cw;Audax Italiano gw;Cobresal ow;Cobreloa ow;San Luis yw',
+'Chile · Primera B':'Antofagasta cw;Copiapó rw;Santa Cruz wg;Curicó Unido rw;D. Iquique cw;Puerto Montt gw;D. Temuco gw;Magallanes cw;D. Recoleta wg;San Marcos cw;S. Wanderers gw;Unión Española ry;Unión La Calera rw;U. de Concepción yn;Unión San Felipe rw;Trasandino wg',
+'Chile · Segunda Profesional':'Rangers rk;Santiago Morning wk;Provincial Osorno cw;Lota Schwager yk;Colchagua yg;D. Linares rw;Gral. Velásquez bw;D. Rengo cw;Brujas de Salamanca pk;Concón National bw;Lautaro de Buin rk;Provincial Ovalle gw',
+'Argentina · Primera':'Boca Juniors ny;River Plate wr;Racing Club cw;Independiente rw;San Lorenzo br;Huracán wr;Vélez wb;Argentinos rw;Estudiantes LP rw;Gimnasia LP wn;Lanús vw;Banfield gw;Rosario Central by;Newell\'s rk;Talleres nw;Belgrano cw;Instituto rw;Unión rw;Platense wv;Tigre br;Defensa y Justicia yg;Barracas Central rw;Sarmiento gw;Central Córdoba kw;Atlético Tucumán cw;Dep. Riestra kw;Ind. Rivadavia nw;Gimnasia Mendoza kw;Godoy Cruz bw;Dep. Madryn yk',
+'España · LaLiga':'Real Madrid wn;Barcelona bv;Atlético Madrid rw;Athletic Club rw;Real Sociedad bw;Real Betis gw;Villarreal yb;Sevilla wr;Valencia wk;Celta cw;Osasuna rn;Rayo Vallecano wr;Getafe bw;Espanyol bw;Alavés bw;Elche wg;Levante vb;Racing Santander wg;Deportivo bw;Málaga cw',
+'Inglaterra · Premier League':'Arsenal rw;Manchester City cw;Manchester United rk;Liverpool rw;Chelsea bw;Tottenham wn;Aston Villa vc;Newcastle kw;Brighton bw;Brentford rw;Fulham wk;Everton bw;Crystal Palace br;Bournemouth rk;Nottingham Forest rw;Leeds wb;Sunderland rw;Coventry cw;Ipswich bw;Hull City ok'};
+const equipos=l=>L[l].split(';').map(t=>({n:t.slice(0,-3),col:[COL[t.slice(-2,-1)],COL[t.slice(-1)]]}));
+const nivelLiga=l=>/Segunda/.test(l)?0:/Primera B/.test(l)?.5:1;
+temporada=()=>{
+  const d=nivelLiga(C.liga);C.div=d;C.fecha=0;
+  const e=equipos(C.liga).sort((a,b)=>(b.n===C.club)-(a.n===C.club));
+  C.tabla=e.map((t,i)=>({...t,i,pts:0,dg:0,f:i?50+Math.random()*18+d*14:56+d*10}));guarda();
+};
+cruces=f=>{const n=C.tabla.length,l=[...Array(n-1)].map((_,i)=>i+1),k=f%(n-1),v=l.slice(k).concat(l.slice(0,k)),p=[[0,v[0]]];for(let i=1;i<n/2;i++)p.push([v[i],v[n-1-i]]);return p};
+crear=function(){
+  const e={pais:0,bota:0,manga:0,media:0,pelo:1,color:0,piel:0,pos:0,liga:0,club:0};let nombre='';
+  const O={pais:['Chile','Argentina','Perú','Colombia','Uruguay','México','España','Brasil'],bota:['Nike','Adidas','Puma'],manga:['Manga corta','Manga larga'],media:['Medias altas','Medias bajas'],pelo:['Corto','Medio','Largo'],color:['#1b1b1b','#7a4a1e','#e8c65a','#d7263d'],piel:['#e0ac80','#b0744a','#7a4a2a'],pos:POS.map(p=>p[0]),liga:Object.keys(L)};
+  const N={pais:'🌎 País',bota:'👟 Botas',manga:'👕 Camiseta',media:'🧦 Medias',pelo:'💇 Pelo',color:'🎨 Color pelo',piel:'🖐️ Piel',pos:'📍 Posición',liga:'🏆 Liga'};
+  const ver=()=>{
+    const clubs=equipos(O.liga[e.liga]),y=$.scrollTop;
+    pantalla('<h1>Crea tu jugador</h1><input id="nom" maxlength="16" placeholder="Nombre">',[
+      ...Object.keys(O).map(k=>[`${N[k]}: ${k==='color'||k==='piel'?e[k]+1:O[k][e[k]]} 🔁`,()=>{e[k]=(e[k]+1)%O[k].length;if(k==='liga')e.club=0;ver()}]),
+      [`🛡️ Club: ${clubs[e.club].n} 🔁`,()=>{e.club=(e.club+1)%clubs.length;ver()}],
+      ['✅ Empezar carrera',()=>{
+        const d=e.pos>2;
+        C={rol:'J',nombre:nombre.trim()||'Novato',dinero:500,energia:90,animo:70,fama:5,temp:1,goles:0,num:10,sueldo:500,
+          pais:O.pais[e.pais],bota:e.bota,manga:e.manga,media:e.media,largo:e.pelo,pelo:O.color[e.color],piel:O.piel[e.piel],pos:e.pos,liga:O.liga[e.liga],club:clubs[e.club].n,
+          at:{tiro:d?45:62,pase:55,def:d?65:40,fis:55,reg:d?45:60}};
+        temporada();completa();casa();
+      }]]);
+    const i=document.getElementById('nom');i.value=nombre;i.oninput=()=>nombre=i.value;$.scrollTop=y;
+  };ver();
+};
+let giro=0,arrastre=null;
+const mundo=()=>({x:palanca.x*Math.cos(giro)+palanca.y*Math.sin(giro),y:-palanca.x*Math.sin(giro)+palanca.y*Math.cos(giro)});
+mono=function(e,cam,pelo,piel,num){
+  const q=P(e.x,e.y);if(!q)return;const u=q[2]*.12,X=q[0],Y=q[1],yo=e===s.p,reg=e.reg>0;
+  const w=Math.sin(reg?s.t*28:e.f*2.2)*(reg?3.5:2),[c1,c2]=cam;
+  const R=(x,y,a,h,col)=>rect(X+x*u,Y+y*u,Math.ceil(a*u),Math.ceil(h*u),col);
+  g.save();if(reg&&e.truco==='Ruleta'){g.translate(X,0);g.scale(Math.cos(s.t*16)||.1,1);g.translate(-X,0)}
+  R(-5,-1,11,2,'#0005');
+  const bota=yo?['#c6ff00','#f4f4f4','#ff5a1f'][C.bota]:'#111',corta=yo&&C.media===1;
+  [[-3,w/2],[1,-w/2]].forEach(([x,m])=>{R(x,-7,2.5,6+m,piel);R(x,corta?-3:-5,2.5,(corta?2:4)+m,c2);R(x,-1.5+m,3.2,2,bota)});
+  R(-4,-10,8,3.5,c2);R(-4,-18,8,8,c1);R(-1,-18,2,8,c2);R(2,-18,2,8,'#0002');
+  [[-6,w/2],[4,-w/2]].forEach(([x,m])=>{R(x,-17,2,6+m,yo&&C.manga?c1:piel);R(x,-17,2,3,c1)});
+  R(-2.5,-23,5,5,piel);R(-3,-25,6,3,pelo);
+  const largo=yo?C.largo:1;if(largo){R(-3.5,-23,1.5,largo*3,pelo);R(2.5,-23,1.5,largo*3,pelo)}
+  if(num){g.fillStyle='#fff';g.font='900 '+Math.max(7,5*u|0)+'px monospace';g.textAlign='center';g.fillText(num,X,Y-11*u)}
+  g.restore();
+};
+function regate(){
+  const p=s.p;if(s.fin||s.tipo==='def'||!yoTiene()||p.reg>0)return;
+  p.truco=['Bicicleta','Ruleta','Elástica','Recorte','Sombrerito'][Math.random()*5|0];p.reg=.7;p.lado=Math.random()<.5?-1:1;
+  if(Math.random()<.35+C.at.reg/160){s.riv.forEach(r=>{if(lejos(r,p)<7)r.stun=1.4});s.espera=1.2;s.aviso=p.truco+'!';C.at.reg=Math.min(99,C.at.reg+.2);son(1000,.15)}
+  else if(s.riv.some(r=>lejos(r,p)<4))acabar(false,'Regate fallido');else s.aviso=p.truco;
+}
+const paso0=paso;
+paso=dt=>{
+  const p=s.p;s.riv.forEach(r=>r.stun=Math.max(0,(r.stun||0)-dt));
+  if(p.reg>0&&!s.fin){p.reg-=dt;p.x+=Math.sin(p.reg*9)*p.lado*7*dt;p.y=Math.max(3,p.y-4*dt)}
+  paso0(dt);
+  if(p.reg>0&&yoTiene()){const a=p.reg*14*p.lado;s.b.x=p.x+Math.sin(a);s.b.y=p.y-Math.abs(Math.cos(a));s.b.z=p.truco==='Sombrerito'?Math.sin(p.reg/.7*3.14)*2.5:0}
+};
+const nueva0=nueva;
+nueva=t=>{nueva0(t);giro=0;arrastre=null;const r=C.tabla[cruces(C.fecha)[0][1]];s.mi=yo().col;s.su=r.col[0]===s.mi[0]?[r.col[1],r.col[0]]:r.col};
+const pinta0=pinta;
+pinta=()=>{
+  pinta0();
+  if(s.tipo!=='def'){g.fillStyle='#6a2c91ee';g.beginPath();g.arc(215,262,30,0,7);g.fill();texto('REGATE',266,11,'#fff')}
+  if(s.p.reg>0&&s.aviso)texto(s.aviso,90,22);
+};
+c.addEventListener('pointerdown',e=>{
+  if(s.estado!=='j3d')return;const[x,y]=punto(e);
+  if(Math.hypot(x-215,y-262)<36)regate();
+  else if(!(x<150&&y>300)&&Math.hypot(x-BP[0],y-BP[1])>BP[2]+6&&Math.hypot(x-BT[0],y-BT[1])>BT[2]+4)arrastre=[e.pointerId,x];
+});
+c.addEventListener('pointermove',e=>{if(arrastre&&e.pointerId===arrastre[0]){const x=punto(e)[0];giro+=(x-arrastre[1])*.015;arrastre[1]=x}});
+['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,e=>{if(arrastre&&e.pointerId===arrastre[0])arrastre=null}));
+cierre=()=>{
+  completa();const pos=orden().findIndex(t=>!t.i)+1,n=C.tabla.length,cl=Object.keys(L).slice(0,3),k=cl.indexOf(C.liga);
+  let liga=C.liga;if(k>0&&pos<=2)liga=cl[k-1];else if(k>=0&&k<2&&pos>=n-1)liga=cl[k+1];
+  const base=Math.round((C.nivel*12+C.goles*40+C.asist*25+C.fama*5)/100)*100;
+  const otros=equipos(liga).map(t=>t.n).filter(t=>t!==C.club).sort(()=>Math.random()-.5).slice(0,2);
+  pantalla(`<h1>📝 Fin de temporada</h1><p>Puesto ${pos}.${pos===1?' ¡Campeón! 🏆':''}<br>Próxima liga: ${liga}</p>`,
+    [C.club,...otros].map((t,i)=>{const sueldo=Math.round(base*(i?rnd(.9,1.6):1));return[`${i?'✈️ Fichar por':'🔁 Seguir en'} ${t}: $${sueldo}`,()=>{
+      if(!equipos(liga).some(x=>x.n===t))return;C.liga=liga;C.club=t;C.sueldo=sueldo;C.temp++;temporada();casa()}]}));
+};
 </script>
 </body>
 </html>
